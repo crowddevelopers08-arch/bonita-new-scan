@@ -54,7 +54,11 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-background">
-      <HeroSection onStartScan={handleStartScanFromHero} />
+      <div
+        className="[&>section]:min-h-[100svh] md:[&>section]:py-8 [&>section>div:nth-child(2)]:max-w-5xl md:[&>section>div:nth-child(2)>div:first-child]:mb-4 md:[&>section>div:nth-child(2)>div:nth-child(2)]:mb-3 md:[&>section>div:nth-child(2)>h1]:mb-4 md:[&>section>div:nth-child(2)>p]:mb-6"
+      >
+        <HeroSection onStartScan={handleStartScanFromHero} />
+      </div>
       <InfoSection onStartScan={handleStartScan} />
 
       <CameraModal

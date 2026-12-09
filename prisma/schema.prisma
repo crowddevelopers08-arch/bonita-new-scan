@@ -22,3 +22,18 @@ model Scan {
   telecrmError   String   @default("")
   createdAt      DateTime @default(now())
 }
+
+model HairScanLead {
+  id          Int      @id @default(autoincrement())
+  name        String
+  phone       String
+  location    String   @default("")
+  problem     String
+  clinicVisit String   @default("")
+  imageData   String   @default("")
+  pageUrl     String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([phone])
+}
