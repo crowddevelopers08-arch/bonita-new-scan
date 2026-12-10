@@ -1,6 +1,7 @@
 "use client"
 
-import { ArrowLeft, CheckCircle2, Phone } from "lucide-react"
+import { useState, useEffect } from "react"
+import { ArrowLeft, CheckCircle2, Phone, PhoneCall } from "lucide-react"
 import type { FormData } from "./form-modal"
 
 interface ResultsViewProps {
@@ -40,10 +41,16 @@ const resultsData = {
 export function ResultsView({ formData, onBack }: ResultsViewProps) {
   const problem = (formData.problem || "hair-fall") as keyof typeof resultsData
   const data = resultsData[problem]
+  const [showOverlay, setShowOverlay] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowOverlay(true), 1000)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
-    <main className="min-h-[100svh] bg-[#080b12] px-4 py-5 text-[#f2f0eb] md:flex md:h-[100svh] md:items-center md:overflow-hidden md:py-5">
-      <div className="mx-auto w-full max-w-5xl">
+    <main className="relative min-h-[100svh] bg-[#080b12] px-4 py-5 text-[#f2f0eb] md:flex md:h-[100svh] md:items-center md:overflow-hidden md:py-5">
+      <div className={`mx-auto w-full max-w-5xl transition-all duration-700 ${showOverlay ? "blur-md pointer-events-none select-none" : ""}`}>
         <button onClick={onBack} className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#8a8a8a] transition hover:text-primary">
           <ArrowLeft className="h-4 w-4" />
           Back to Home
@@ -88,6 +95,39 @@ export function ResultsView({ formData, onBack }: ResultsViewProps) {
           </a>
         </section>
       </div>
+
+      {showOverlay && (
+        <div className="animate-in fade-in zoom-in-95 fixed inset-0 z-50 flex items-center justify-center px-4 duration-500">
+          <div className="absolute inset-0 bg-[#080b12]/60" />
+          <div className="relative w-full max-w-md rounded-3xl border border-primary/30 bg-[#0e1118]/95 p-8 text-center shadow-[0_0_80px_rgba(221,185,90,0.15)] backdrop-blur-xl md:p-10">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 shadow-[0_0_40px_rgba(221,185,90,0.25)]">
+              <PhoneCall className="h-7 w-7 text-primary" />
+            </div>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#f2f0eb] md:text-3xl">
+              Your Report is Ready!
+            </h2>
+            <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-[#9a9a9a]">
+              To unlock your full personalized report, speak with our Bonitaa hair specialist. Our team will guide you with the right treatment plan.
+            </p>
+            <a
+              href="tel:9363707090"
+              className="mt-6 inline-flex items-center gap-3 rounded-xl bg-primary px-8 py-4 text-lg font-extrabold text-[#080b12] shadow-[0_0_30px_rgba(221,185,90,0.45)] transition hover:bg-yellow-300 hover:shadow-[0_0_40px_rgba(221,185,90,0.6)]"
+            >
+              <Phone className="h-5 w-5" />
+              Call +91 9363707090
+            </a>
+            <p className="mt-4 text-xs text-[#6a6a6a]">
+              Or our team will reach out to you shortly
+            </p>
+            <button
+              onClick={onBack}
+              className="mt-5 text-sm font-semibold text-[#8a8a8a]  hover:text-primary"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

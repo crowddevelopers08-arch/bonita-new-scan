@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma"
+import { DownloadLeadButton } from "@/components/hair-scan/download-lead-wrapper"
+import { ViewImageButton } from "@/components/hair-scan/view-image-button"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -99,9 +101,9 @@ export default async function HairScanDashboardPage() {
                     {concernLabels[lead.problem] ?? lead.problem}
                   </span>
                   {lead.imageData && (
-                    <a href={lead.imageData} target="_blank" rel="noreferrer" className="absolute bottom-3 right-3 rounded-lg bg-[#080b12]/85 px-3 py-2 text-xs font-bold text-[#f2f0eb] backdrop-blur transition hover:bg-primary hover:text-[#080b12]">
-                      View full image
-                    </a>
+                    <div className="absolute bottom-3 right-3">
+                      <ViewImageButton imageData={lead.imageData} />
+                    </div>
                   )}
                 </div>
                 <div className="p-5">
@@ -112,7 +114,7 @@ export default async function HairScanDashboardPage() {
                     </div>
                     <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-300">Visit: Yes</span>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-primary/10 pt-4 text-xs">
+                  <div className="mt-4 grid grid-cols-[1fr_1fr_auto] items-center gap-3 border-t border-primary/10 pt-4 text-xs">
                     <div>
                       <p className="text-[#777]">Location</p>
                       <p className="mt-1 font-semibold text-[#d3cec4]">{lead.location || "—"}</p>
@@ -121,6 +123,14 @@ export default async function HairScanDashboardPage() {
                       <p className="text-[#777]">Submitted</p>
                       <p className="mt-1 font-semibold text-[#d3cec4]">{lead.createdAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
                     </div>
+                    <DownloadLeadButton
+                      name={lead.name}
+                      phone={lead.phone}
+                      location={lead.location ?? ""}
+                      problem={concernLabels[lead.problem] ?? lead.problem}
+                      date={lead.createdAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                      imageData={lead.imageData}
+                    />
                   </div>
                 </div>
               </article>

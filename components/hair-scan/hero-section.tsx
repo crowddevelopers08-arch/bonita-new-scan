@@ -155,10 +155,8 @@ export function HeroSection({ onStartScan }: HeroSectionProps) {
                 <option value="Trichy">Trichy</option>
                 <option value="Coimbatore">Coimbatore</option>
                 <option value="Madurai">Madurai</option>
-                <option value="Chennai">Chennai</option>
                 <option value="other">Other location</option>
               </select>
-              {locationSelect === "other" && <Input placeholder="Enter your location" value={formData.location} onChange={(e) => update({ location: e.target.value })} className="border-primary/40 focus-visible:border-primary focus-visible:ring-primary/30" />}
             </div>
             <div className="flex flex-col gap-2">
               <Label>Are you willing to visit Bonitaa Hair & Skin Clinic?</Label>
@@ -180,7 +178,7 @@ export function HeroSection({ onStartScan }: HeroSectionProps) {
               </div>
             </div>
             {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-            <Button type="submit" size="lg" className="mt-1 w-full gap-3 bg-primary py-6 text-base font-bold text-primary-foreground hover:bg-primary/90">
+            <Button type="submit" size="lg" disabled={locationSelect === "other"} className="mt-1 w-full gap-3 bg-primary py-6 text-base font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed">
               <Scan className="h-5 w-5" />
               Start Scan
             </Button>
