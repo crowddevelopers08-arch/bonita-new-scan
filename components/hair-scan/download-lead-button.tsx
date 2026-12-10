@@ -11,11 +11,42 @@ interface DownloadLeadButtonProps {
   imageData: string | null
 }
 
+const treatmentOptions = [
+  { title: "PRP (Platelet-Rich Plasma Therapy)", description: "PRP therapy uses platelet-rich plasma derived from your own blood to support hair follicle activity. It helps stimulate weakened hair follicles, improve scalp health and support natural hair growth. The treatment aims to improve hair thickness, density and overall hair quality over multiple sessions." },
+  { title: "GFC (Growth Factor Concentrate Therapy)", description: "GFC therapy uses concentrated growth factors derived from your own blood to support hair follicle health. It aims to nourish weakened follicles, promote healthier hair growth and improve hair thickness. It may also help improve hair density and support the hair growth cycle." },
+  { title: "Exosome Therapy", description: "Exosome therapy uses cell-derived signalling particles that are being studied for their potential role in hair follicle regeneration and scalp health. It aims to support the hair growth environment and follicular activity. Its effectiveness for hair loss is still under clinical investigation." },
+  { title: "Exo-GFC Therapy", description: "Exo-GFC therapy combines exosome-based treatment with Growth Factor Concentrate therapy. This combination aims to support hair follicle health, improve the scalp environment and promote healthier hair growth. The treatment is intended to address weakened follicles and support improvements in hair thickness and density." },
+]
+
+function drawAnalysisCircle(doc: any, centerX: number, centerY: number, radius: number, percentage: number, gold: string, bg: string) {
+  doc.setFillColor(bg)
+  doc.circle(centerX, centerY, radius, "F")
+  doc.setDrawColor("#343944")
+  doc.setLineWidth(1.2)
+  doc.circle(centerX, centerY, radius, "S")
+
+  doc.setDrawColor(gold)
+  doc.setLineWidth(1.6)
+  const startAngle = -Math.PI / 2
+  const endAngle = startAngle + (Math.PI * 2 * percentage) / 100
+  const segments = 40
+  for (let i = 0; i < segments; i++) {
+    const from = startAngle + ((endAngle - startAngle) * i) / segments
+    const to = startAngle + ((endAngle - startAngle) * (i + 1)) / segments
+    doc.line(
+      centerX + Math.cos(from) * radius,
+      centerY + Math.sin(from) * radius,
+      centerX + Math.cos(to) * radius,
+      centerY + Math.sin(to) * radius,
+    )
+  }
+}
+
 export function DownloadLeadButton({ name, phone, location, problem, date, imageData }: DownloadLeadButtonProps) {
   const handleDownload = async () => {
     const { jsPDF } = await import("jspdf")
     const W = 250
-    const H = 150
+    const H = 188
     // Explicitly keep the custom sheet in landscape. Without this, jsPDF
     // normalises it to portrait (150 × 250 mm), leaving a large blank area
     // below the report when it is opened or printed.
@@ -30,6 +61,8 @@ export function DownloadLeadButton({ name, phone, location, problem, date, image
     const muted = "#7a776f"
     const textLight = "#c8c3ba"
     const contentW = W - pad * 2
+    const treatment = treatmentOptions[Math.floor(Math.random() * treatmentOptions.length)]
+    const hairAnalysisScore = 40 + Math.floor(Math.random() * 16)
 
     doc.setFillColor(bg)
     doc.rect(0, 0, W, H, "F")
@@ -60,7 +93,7 @@ export function DownloadLeadButton({ name, phone, location, problem, date, image
 
     // ── TWO COLUMNS ──
     const topY = 23
-    const cardH = H - topY - 20
+    const cardH = 92
     const gutter = 5
     const leftW = 100
     const rightW = contentW - leftW - gutter
@@ -168,8 +201,43 @@ export function DownloadLeadButton({ name, phone, location, problem, date, image
       doc.text(valueLines.slice(0, 2), fX, ry + 13)
     }
 
+    // ── RANDOM TREATMENT INFORMATION ──
+    const treatmentY = topY + cardH + 3
+    const treatmentH = 36
+    doc.setFillColor(cardBg)
+    doc.roundedRect(pad, treatmentY, contentW, treatmentH, 2, 2, "F")
+    doc.setDrawColor("#1a1e28")
+    doc.setLineWidth(0.15)
+    doc.roundedRect(pad, treatmentY, contentW, treatmentH, 2, 2, "S")
+
+    doc.setTextColor(gold)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(7)
+    doc.text("RECOMMENDED TREATMENTS", pad + 5, treatmentY + 4.5)
+
+    const analysisX = W - pad - 19
+    const analysisY = treatmentY + 20
+    doc.setTextColor(gold)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(7)
+    doc.text("HAIR ANALYSIS", analysisX, treatmentY + 6, { align: "center" })
+    drawAnalysisCircle(doc, analysisX, analysisY, 11, hairAnalysisScore, gold, cardBg)
+    doc.setTextColor(white)
+    doc.setFontSize(11)
+    doc.text(`${hairAnalysisScore}%`, analysisX, analysisY + 1.5, { align: "center" })
+
+    doc.setTextColor(white)
+    doc.setFontSize(11)
+    doc.text(treatment.title, pad + 5, treatmentY + 10.5)
+
+    doc.setTextColor(textLight)
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(9)
+    const treatmentLines = doc.splitTextToSize(treatment.description, contentW - 54)
+    doc.text(treatmentLines.slice(0, 3), pad + 5, treatmentY + 16)
+
     // ── FOOTER ──
-    const footerY = topY + cardH + 3
+    const footerY = H - 15
     doc.setFillColor(cardBg)
     doc.roundedRect(pad, footerY, contentW, 10, 2, 2, "F")
     doc.setDrawColor(gold)
