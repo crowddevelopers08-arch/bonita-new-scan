@@ -1,13 +1,15 @@
 "use client"
 
 import { CheckCircle2, Home, Phone } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 interface ThankYouViewProps {
   name: string
-  onBack: () => void
 }
 
-export function ThankYouView({ name, onBack }: ThankYouViewProps) {
+export function ThankYouView({ name }: ThankYouViewProps) {
+  const router = useRouter()
+
   return (
     <main className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#080b12] px-4 py-8 text-[#f2f0eb]">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(221,185,90,0.16),transparent_42%)]" />
@@ -34,7 +36,7 @@ export function ThankYouView({ name, onBack }: ThankYouViewProps) {
 
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => router.push("/hair-scan")}
           className="mx-auto mt-6 flex items-center gap-2 text-sm font-semibold text-[#999] transition hover:text-primary"
         >
           <Home className="h-4 w-4" />

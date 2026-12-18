@@ -1,16 +1,13 @@
-"use client"
-
-import { useRouter, useSearchParams } from "next/navigation"
 import { ThankYouView } from "@/components/hair-scan/thank-you-view"
 
-export default function HairScanThankYouPage() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
+interface HairScanThankYouPageProps {
+  searchParams: Promise<{ name?: string }>
+}
 
-  return (
-    <ThankYouView
-      name={searchParams.get("name") ?? ""}
-      onBack={() => router.push("/hair-scan")}
-    />
-  )
+export default async function HairScanThankYouPage({
+  searchParams,
+}: HairScanThankYouPageProps) {
+  const { name = "" } = await searchParams
+
+  return <ThankYouView name={name} />
 }
