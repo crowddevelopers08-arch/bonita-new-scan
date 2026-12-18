@@ -1,21 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import dynamic from "next/dynamic"
+import { useRouter } from "next/navigation"
 import { HeroSection } from "@/components/hair-scan/hero-section"
 import { InfoSection } from "@/components/hair-scan/info-section"
 import type { FormData } from "@/components/hair-scan/form-modal"
 import { CameraModal } from "@/components/hair-scan/camera-modal"
 import { ScanLoader } from "@/components/hair-scan/scan-loader"
 
-const ResultsView = dynamic(
-  () => import("@/components/hair-scan/results-view").then((m) => m.ResultsView),
-  { ssr: false }
-)
-
-type AppState = "landing" | "camera" | "scanning" | "results"
+type AppState = "landing" | "camera" | "scanning"
 
 export default function HairScanPage() {
+  const router = useRouter()
   const [appState, setAppState] = useState<AppState>("landing")
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -52,17 +48,8 @@ export default function HairScanPage() {
     } catch (error) {
       console.error("Failed to save Hair Scan lead:", error)
     }
-    setAppState("results")
-  }
-
-  const handleBackToHome = () => {
-    setAppState("landing")
-    setFormData({ name: "", phone: "", problem: "" })
-    setCapturedImage(null)
-  }
-
-  if (appState === "results") {
-    return <ResultsView formData={formData} capturedImage={capturedImage} onBack={handleBackToHome} />
+    const query = formData.name ? `?name=${encodeURIComponent(formData.name)}` : ""
+    router.push(`/hair-scan/thank-you${query}`)
   }
 
   return (
