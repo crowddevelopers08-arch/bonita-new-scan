@@ -3,7 +3,7 @@ import Script from "next/script"
 
 export const metadata: Metadata = {
   title: "AI Hair Scan",
-  description: "Get an instant AI-powered hair and scalp analysis.",
+  description: "Get an instant AI powered hair and scalp analysis.",
 }
 
 export default function HairScanLayout({
